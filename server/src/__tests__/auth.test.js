@@ -22,7 +22,7 @@ describe('GET /api/v1/health', () => {
 });
 
 describe('POST /api/v1/auth/register', () => {
-  it('registers a doctor account', async () => {
+  it('registers a patient account, ignoring any privileged role in the request', async () => {
     const res = await request(app).post('/api/v1/auth/register').send({
       name: 'Test Doctor',
       email: 'doctor@medi.co',
@@ -33,6 +33,7 @@ describe('POST /api/v1/auth/register', () => {
     assert.equal(res.status, 201);
     assert.equal(res.body.success, true);
     assert.equal(res.body.data.email, 'doctor@medi.co');
+    assert.equal(res.body.data.role, 'Patient');
     assert.equal(res.body.data.password, undefined);
   });
 
@@ -46,14 +47,16 @@ describe('POST /api/v1/auth/register', () => {
     assert.equal(res.status, 409);
   });
 
-  it('rejects an invalid role with 400', async () => {
+  it('downgrades a self-claimed admin role to patient', async () => {
     const res = await request(app).post('/api/v1/auth/register').send({
       name: 'Admin Hopeful',
       email: 'boss@medi.co',
       password: 'Password123!',
       role: 'Admin',
     });
-    assert.equal(res.status, 400);
+    assert.equal(res.status, 201);
+    assert.equal(res.body.success, true);
+    assert.equal(res.body.data.role, 'Patient');
   });
 });
 

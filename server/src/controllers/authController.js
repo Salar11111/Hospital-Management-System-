@@ -33,11 +33,15 @@ const clearAuthCookies = (res) => {
   res.clearCookie(COOKIE_NAMES.REFRESH_TOKEN, { httpOnly: true, sameSite: 'lax', path: '/' });
 };
 const register = asyncHandler(async (req, res) => {
-  const { name, email, password, role, phone, gender } = req.body;
+  const { name, email, password, phone, gender } = req.body;
   const existing = await User.findOne({ email });
   if (existing) {
     throw new ApiError(409, 'An account with this email already exists');
   }
+  // Public registration always creates a patient account. Privileged roles
+  // (Admin, Doctor, Nurse, Receptionist, Pharmacist, LabTech) can only be
+  // granted by an administrator via the staff management endpoints.
+  const role = ROLES.PATIENT;
   const user = await User.create({
     name,
     email,

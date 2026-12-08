@@ -4,6 +4,10 @@ import mongoose from 'mongoose';
 
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET ?? 'test-secret';
+// Satisfy src/config/env.js at import time; startDb() replaces this with the
+// real in-memory server URI before mongoose actually connects.
+process.env.MONGODB_URI =
+  process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017/mediocre_bootstrap';
 
 function findSystemMongod() {
   try {
